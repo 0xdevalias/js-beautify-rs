@@ -1,0 +1,24 @@
+T1 Evidence: Sidebar Verification
+==================================
+
+Active sidebar file: ~/WebstormProjects/forks/opencode/packages/opencode/src/cli/cmd/tui/feature-plugins/sidebar/context.tsx
+Total lines: 63
+
+Key line numbers:
+- Line 7-10: Intl.NumberFormat("en-US") for cost formatting
+- Line 14: msg = createMemo(() => props.api.state.session.messages(props.session_id))
+- Line 15: cost = createMemo() summing assistant message costs
+- Line 17-33: state = createMemo() computing tokens + percent from last assistant message
+- Line 26-27: tokens = input + output + reasoning + cache.read + cache.write
+- Line 28: model lookup via props.api.state.provider.find()
+- Line 31: percent = Math.round((tokens / model.limit.context) * 100)
+- Line 36-44: JSX rendering: "Context" header, "{tokens} tokens", "{percent}% used", "{cost} spent"
+- Line 47-56: TuiPlugin registration at order: 100, slot: sidebar_content
+
+Confirmed: routes/session/sidebar.tsx (68 lines) does NOT render Context inline — it's the plugin system host.
+The active renderer is feature-plugins/sidebar/context.tsx.
+
+AI SDK Versions:
+- ai: 6.0.138 (root package.json catalog)
+- @ai-sdk/anthropic: 3.0.64 (packages/opencode/package.json)
+- Patch exists: patches/@ai-sdk%2Fanthropic@3.0.64.patch

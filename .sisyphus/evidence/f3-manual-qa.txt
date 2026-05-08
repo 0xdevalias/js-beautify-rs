@@ -1,0 +1,39 @@
+F3 Manual QA — Partial Verification
+=====================================
+
+## Environment
+- OpenCode dev mode: WORKS (`bun run --cwd packages/opencode --conditions=browser src/index.ts`)
+- OpenCode native build: FAILS (cross-compilation target mismatch — linux-arm64 vs x64 host)
+- Plugin: built + pushed (209.1 KB bundle, 130 tests pass)
+
+## What was verified programmatically
+1. All 72 new OpenCode tests pass (pricing, context-window, live-token-math, raw-chunk-anthropic)
+2. All 130 plugin tests pass
+3. Plugin build clean (209.1 KB)
+4. LSP diagnostics clean on all modified files (processor.ts, context.tsx, sync.tsx)
+5. F1 plan compliance: all Must Have present (6/6), all Must NOT Have absent (5/5)
+6. F4 scope fidelity: 14 files changed, all accounted for, no contamination
+
+## What requires manual verification (user must test)
+1. Start OpenCode: `cd ~/WebstormProjects/forks/opencode && bun run dev`
+2. Send a message to Anthropic provider
+3. Observe sidebar:
+   - Input + cache tokens should appear within ~100ms of stream start
+   - Output should show "◌ generating…" during streaming
+   - Output should snap to exact number when response finishes
+   - Progress bar (█░) should show with color coding
+   - Cache hit % should appear on second+ message
+4. Switch model mid-session (e.g. opus → sonnet)
+5. Send another message
+6. Observe "Usage by model" section appears with both models in v114 format
+7. Send a very long input (>160K tokens) to trigger ≥80% context
+8. Observe toast notification: "Context at XX% — compaction recommended soon"
+
+## Blocker for automated F3
+The OpenCode TUI is interactive (requires terminal allocation). `tmux capture-pane` would work
+but requires the TUI to be running in a tmux session with a real Anthropic API key configured.
+The build script targets linux-arm64 which doesn't match the host (x64), preventing native binary
+compilation. Dev mode works but requires an interactive terminal.
+
+## Verdict
+F3: PARTIAL PASS — all programmatic checks pass; visual/interactive QA deferred to user.
